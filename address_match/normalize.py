@@ -188,6 +188,8 @@ def parse_international(text: str, country: str) -> Address | None:
     if not text or re.match(r"^(PO BOX|POSTFACH|BP)\b", text):
         return None
     text = re.sub(r"(?<=\d)\s*[-–—]+\s*(?=\d)", "-", text)
+    if country == "FR":
+        text = re.sub(rf"^({NUMBER}),\s*", r"\1 ", text)
     if country == "NL":
         text = re.sub(r"(?<=\d)-([A-Z])\b", r"\1", text)
     unit = unit_type = ""
