@@ -7,6 +7,7 @@ from math import prod
 
 from rapidfuzz.distance import DamerauLevenshtein
 
+from .calibration import predictors, probability, validate_prior
 from .normalize import Address, parse
 
 
@@ -15,6 +16,23 @@ class Result:
     score: float
     factors: dict[str, float]
     street_similarity: float | None
+
+    @property
+    def confidence(self) -> float | None:
+        """Estimated match percentage for the balanced reference population."""
+        return self.confidence_at(0.5)
+
+    def confidence_at(self, prior: float) -> float | None:
+        validate_prior(prior)
+        if self.street_similarity is None or "country_conflict" in self.factors:
+            return None
+        values = predictors(
+            self.score / 100,
+            "number_conflict" in self.factors,
+            "unit_conflict" in self.factors,
+            "unit_missing" in self.factors,
+        )
+        return round(100 * probability(values, prior), 4)
 
 
 def folded(text: str) -> str:
@@ -33,6 +51,11 @@ def compare(
 def score(left: str, right: str, **countries: str) -> float:
     """Return 0–100 evidence points. Use compare() for factors and parse failures."""
     return compare(left, right, **countries).score
+
+
+def confidence(left: str, right: str, *, prior: float = 0.5, **countries: str) -> float | None:
+    """Return a calibrated percentage, or None outside the same-country parser's scope."""
+    return compare(left, right, **countries).confidence_at(prior)
 
 
 def range_endpoint(a: Address, b: Address) -> bool:

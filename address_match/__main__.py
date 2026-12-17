@@ -20,20 +20,29 @@ def main():
     files = commands.add_parser("link", help="Score every pair across two id,address CSVs")
     for arg in ("left", "right", "output"):
         files.add_argument(arg, type=Path)
+    for command in (pair, files):
+        command.add_argument(
+            "--prior", type=float, default=0.5, help="Expected match fraction among candidate pairs"
+        )
     args = parser.parse_args()
+    if not 0 < args.prior < 1:
+        parser.error("--prior must be strictly between 0 and 1")
     if args.command == "compare":
         try:
             left = parse(args.left, args.left_country or args.country)
             right = parse(args.right, args.right_country or args.country)
         except ValueError as exc:
             parser.error(str(exc))
-        result = asdict(compare_parsed(left, right))
+        comparison = compare_parsed(left, right)
+        result = asdict(comparison)
+        result["confidence"] = comparison.confidence_at(args.prior)
+        result["prior"] = args.prior
         result["left"] = asdict(left) if left else None
         result["right"] = asdict(right) if right else None
         print(json.dumps(result, indent=2, ensure_ascii=False))
     else:
         try:
-            link_files(args.left, args.right, args.output)
+            link_files(args.left, args.right, args.output, prior=args.prior)
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
 

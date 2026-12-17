@@ -1,11 +1,13 @@
 # International address confidence scores
 
-Give two street addresses, get a deterministic number from **0 to 100**. Your application owns the cutoff. The scorer applies no decision threshold and makes no network requests after installation.
+Use **`confidence()`** for an estimated match percentage and **`score()`** for the original 0–100 evidence score. Your application owns the cutoff. Both run deterministically offline after installation.
 
 ```python
-from address_match import score, compare
+from address_match import confidence, score, compare
 
 a = "45 N Maple St Apt 4B, Boston MA 02108"
+confidence(a, "45 N Maple St, Boston MA 02108", country="US")  # 64.9572
+confidence(a, "45 N Maple St, Boston MA 02108", country="US", prior=0.01)  # 1.838
 score(a, "45 North Maple Street #4B, Boston MA 02108", country="US")  # 100.0
 score(a, "45 N Maple St, Boston MA 02108", country="US")  # 82.0
 score(a, "45 N Maple St Apt 4C, Boston MA 02108", country="US")  # 32.0
@@ -15,7 +17,11 @@ result = compare("Hauptstraße 12, 10115 Berlin", "Hauptstr. 13, 10115 Berlin", 
 print(result.score, result.factors)  # 8.0 {'number_conflict': 0.08}
 ```
 
-**Interpretation.** Higher scores mean stronger agreement on a specific address. A score of 82 does not establish an 82% probability. These are hand-chosen evidence weights. A score of 100 means the compared fields agree after normalization. Two people could omit the same unit or supply the same incorrect address. Use `compare()` when an unparseable input needs separate handling. It returns zero with `unscorable` in the factors and no street similarity.
+**Choose the prior for your candidate pool.** The default assumes half of pairs are true matches, as in the calibration sample. If one in 100 candidate pairs matches, pass `prior=0.01` or `--prior 0.01`. This is the expected fraction of true matches **before** looking at a pair. The adjustment assumes only the base rate changes. It cannot correct for a different mix of countries, unit conventions or data quality. An all-pairs join usually has a much lower match rate than the benchmark.
+
+`compare()` exposes `result.score`, `result.confidence`, `result.confidence_at(prior)` and the factors. Missing parser output or different countries yield no calibrated estimate (`None`, JSON `null` or blank CSV). A raw score of 100 means the compared components agree. Both people could have omitted the same unit or supplied the same incorrect address.
+
+The [calibration study](benchmarks/CALIBRATION.md) compares eight formulas and four ways to estimate probabilities on [8,640 pairs](benchmarks/SOURCES.md), including homes and suites. On 4,226 scorable test pairs the reference model reduced Brier loss from 0.10785 to 0.07859. Results vary by source.
 
 ## Run locally
 
@@ -25,12 +31,13 @@ From the repository root with [uv](https://docs.astral.sh/uv/) and Python 3.11 o
 uv sync --locked
 uv run python -m address_match compare "Hauptstraße 12, 10115 Berlin" "Hauptstr. 13, 10115 Berlin" --country DE
 uv run python -m address_match link examples/left.csv examples/right.csv links.csv
+uv run --with scikit-learn==1.10.0 python calibrate.py
 uv run python -m unittest discover -s tests
 ```
 
 The pair command includes the parsed fields for debugging. Set `--left-country` and `--right-country` separately when needed. The Python equivalents are `left_country` and `right_country`.
 
-For two lists use UTF-8 CSVs like [left.csv](examples/left.csv) and [right.csv](examples/right.csv). Each needs a unique nonblank `id` and an `address`. Supply `country` per row for reliable parsing. Quote addresses with commas. The program parses each row once and writes **every** combination of IDs, score, street similarity and factor names to a new file. Four rows by five produce 20 scores. The output grows as N × M. For large lists, pass candidate pairs from your upstream system to `score()` directly. Keep private files under the ignored `local/` directory.
+For two lists use UTF-8 CSVs like [left.csv](examples/left.csv) and [right.csv](examples/right.csv). Each needs a unique nonblank `id` and an `address`. Supply `country` per row for reliable parsing. Quote addresses with commas. The program parses each row once and writes **every** combination of IDs, raw score, confidence percentage, street similarity and factor names to a new file. Four rows by five produce 20 scores. The output grows as N × M. For large lists, pass candidate pairs from your upstream system to `score()` directly. Keep private files under the ignored `local/` directory.
 
 ### Input coverage
 
@@ -75,7 +82,7 @@ The [formula](address_match/__init__.py) is `round(100 × product of applicable 
 
 The field choices draw on [USPS street suffixes](https://pe.usps.com/text/pub28/28apc_002.htm), [secondary units](https://pe.usps.com/text/pub28/28apc_003.htm) and [Census Bureau research on comparing address components](https://www.census.gov/content/dam/Census/library/working-papers/2015/adrm/carra-wp-2015-04.pdf). The weights are project assumptions. Local validation should include real examples of shared buildings, conflicting units and typos in house numbers.
 
-## Benchmark results
+## Original international ranking benchmark
 
 ```powershell
 uv run python benchmark.py
@@ -121,4 +128,4 @@ Both CSVs are checked in. Optional rebuilds use `uv run python benchmarks/build_
 
 ### Benchmark your own pairs
 
-Supply a UTF-8 CSV with `label,left,right` and optionally `country`, `left_country`, `right_country`, `left_id` and `split`. Use `same` or `different` for labels and include both. Rows without a split column default to test. Reuse a left ID for multiple candidates of one query. Run `uv run python benchmark.py local/pairs.csv --details local/predictions.csv` to inspect scores and factors. The details file includes the original strings.
+Supply a UTF-8 CSV with `label,left,right` and optionally `country`, `left_country`, `right_country`, `left_id` and `split`. Use `same` or `different` for labels and include both. Rows without a split column default to test. Reuse a left ID for multiple candidates of one query. Run `uv run python benchmark.py local/pairs.csv --details local/predictions.csv` to inspect scores, calibrated estimates and factors. Add `--prior 0.01` for a candidate pool with a 1% base rate. The details file includes the original strings.

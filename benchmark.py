@@ -52,6 +52,24 @@ def auc(truth, scores):
     return wins / (negatives * positives)
 
 
+def bins(truth, pred):
+    buckets = [[] for _ in range(10)]
+    for y, p in zip(truth, pred, strict=True):
+        buckets[min(9, int(p * 10))].append((y, p))
+    for i, pairs in enumerate(buckets):
+        if pairs:
+            yield i, len(pairs), mean(p for _, p in pairs), mean(y for y, _ in pairs)
+
+
+def metrics(truth, pred):
+    from math import log
+
+    loss = mean(-log(max(1e-12, p if y else 1 - p)) for y, p in zip(truth, pred, strict=True))
+    brier = mean((p - y) ** 2 for y, p in zip(truth, pred, strict=True))
+    ece = sum(n * abs(p - freq) for _, n, p, freq in bins(truth, pred)) / len(truth)
+    return auc(truth, pred), brier, loss, ece
+
+
 def paired(rows, scores):
     """Compare scores within each query with one positive and one or more distractors."""
     groups = defaultdict(lambda: [[], []])
@@ -72,7 +90,7 @@ def component(row):
     )
 
 
-def evaluate(rows, details=None):
+def evaluate(rows, details=None, prior=0.5):
     truth = [r["label"] == "same" for r in rows]
     print(f"{len(rows)} pairs, {sum(truth)} labeled same")
     print("Method                ROC AUC    Paired    Same p50   Diff p50   us/pair")
@@ -126,7 +144,17 @@ def evaluate(rows, details=None):
                 print(
                     f"  {country}  n={len(indices)}  {auc(labels, [values[i] for i in indices]):.2%}"
                 )
+    calibrated = [r.confidence_at(prior) for r in results]
+    usable = [(y, p / 100) for y, p in zip(truth, calibrated, strict=True) if p is not None]
+    print(f"Calibrated coverage {len(usable)}/{len(rows)} at prior {prior:g}")
+    if len({y for y, _ in usable}) == 2:
+        area, brier, loss, ece = metrics(*zip(*usable, strict=True))
+        print(
+            f"Confidence ROC AUC {area:.3%}  Brier {brier:.5f}  Log loss {loss:.5f}  ECE-10 {ece:.3%}"
+        )
     if details:
+        for row, value in zip(rows, calibrated, strict=True):
+            row["confidence"] = value
         with details.open("x", newline="", encoding="utf8") as output:
             writer = csv.DictWriter(output, fieldnames=[*rows[0], "factors"])
             writer.writeheader()
@@ -138,11 +166,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pairs", type=Path, nargs="?", default=DATA / "international.csv")
     parser.add_argument("--split", choices=["dev", "test"], default="test")
+    parser.add_argument("--prior", type=float, default=0.5)
     parser.add_argument("--details", type=Path, help="Write per-pair scores to a new CSV")
     args = parser.parse_args()
     try:
         print(f"{args.pairs.name} ({args.split})")
-        evaluate(load(args.pairs, args.split), args.details)
+        evaluate(load(args.pairs, args.split), args.details, args.prior)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
 
