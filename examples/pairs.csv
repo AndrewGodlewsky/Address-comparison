@@ -1,0 +1,5 @@
+left_id,country,label,left,right
+A1,US,same,"45 North Maple Street Apt 4B, Boston, MA 02108","45 N Maple St #4B, Boston Massachusetts 02108-1234"
+A1,US,different,"45 North Maple Street Apt 4B, Boston, MA 02108","45 N Maple St #5B, Boston MA 02108"
+A2,DE,same,"Hauptstraße 12, 10115 Berlin","Hauptstr. 12, 10115 Berlin"
+A2,DE,different,"Hauptstraße 12, 10115 Berlin","Hauptstr. 13, 10115 Berlin"

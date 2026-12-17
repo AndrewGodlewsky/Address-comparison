@@ -17,7 +17,7 @@ The second and third rows differ because missing information and an explicit con
 
 ## Experiment
 
-Run `uv run --with scikit-learn==1.10.0 python calibrate.py` to refit on development and evaluate on test. Add `--export` only to replace [the bundled coefficients](../address_match/reference.json). Normal scoring does not require scikit-learn.
+With Python 3.12 or later, run `uv run --locked --group calibration python calibrate.py` to refit on development and evaluate on test. Add `--export` only to replace [the bundled coefficients](../address_match/reference.json). Normal scoring does not require scikit-learn.
 
 The [snapshot](calibration.csv) has 4,320 development and 4,320 test rows. We fit using only the 4,274 scorable development rows. All methods below use the same 4,226 scorable test pairs (97.82% coverage). We withheld confidence for 43 French, 41 Connecticut and 10 international test pairs that the parser could not handle. This comparison measures performance conditional on parsing. The [original benchmark](../benchmark.py) also reports ranking with failed parses scored at zero.
 
@@ -80,4 +80,4 @@ confidence = 100 × sigmoid(z + log(prior / (1-prior)))
 
 The [fit](../calibrate.py) uses regularized logistic regression with equal total weight per class. By default the prior is 0.5. Setting the prior to the expected match fraction adjusts the odds under a change in class frequency, assuming similar within-class evidence. With 1,000 records on each side, 1,000 true links among all one million pairs imply a prior of 0.001. If an upstream search instead returns five candidates per query and keeps all true links, that becomes 0.20. The candidate search also changes the difficulty of negatives, so validate on pairs produced by that search.
 
-Run `uv run python benchmark.py local/pairs.csv --prior 0.2 --details local/predictions.csv` for a labeled sample from your own pipeline. Include both missed matches and realistic near misses. Keep buildings separate when creating future fitting and evaluation sets. See [scikit-learn's calibration guide](https://scikit-learn.org/stable/modules/calibration.html) for reliability curves and proper scoring rules.
+Run `uv run --locked python benchmark.py local/pairs.csv --prior 0.2 --details local/predictions.csv` for a labeled sample from your own pipeline. Include both missed matches and realistic near misses. Keep buildings separate when creating future fitting and evaluation sets. See [scikit-learn's calibration guide](https://scikit-learn.org/stable/modules/calibration.html) for reliability curves and proper scoring rules.
