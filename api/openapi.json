@@ -81,7 +81,7 @@
         },
         "country": {
           "type": "string",
-          "description": "Default country code. AU BR CA CH DE ES FR GB IT NL NZ US."
+          "description": "Default country code. AU BR CA CH CN DE ES FR GB IT NL NZ US."
         },
         "left_country": {
           "type": "string",

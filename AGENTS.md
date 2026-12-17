@@ -13,6 +13,7 @@ Read the [quick start](README.md) first. This is a Python library and CLI for co
 | Task | Implementation | Checks and reference |
 | --- | --- | --- |
 | Add a country or fix parsing | [normalize.py](address_match/normalize.py) | [Country examples](address_match/README.md#country-layouts), [matching tests](tests/test_matching.py) |
+| Change mainland China matching | [China parser](address_match/china.py) | [China tests](tests/test_china.py), [separate bilingual benchmark](benchmarks/CHINA.md) |
 | Adjust scoring or public Python functions | [address_match/__init__.py](address_match/__init__.py) | [Factor definitions](address_match/README.md#how-the-score-works), [ranking benchmark](benchmark.py) |
 | Change JSON or CSV behavior | [CLI](address_match/__main__.py), [join](address_match/link.py) | [Examples](examples/), batch tests in both test modules |
 | Change the Azure API | [HTTP handler](api/function_app.py), [connector](api/openapi.json) | [API guide](api/README.md), `uv run --locked --python 3.13 --group api python -m unittest api.check_api` |

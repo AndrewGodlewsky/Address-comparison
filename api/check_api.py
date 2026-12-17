@@ -75,6 +75,17 @@ class ApiTests(unittest.TestCase):
         )
         self.assertEqual(data["score"], 100)
 
+    def test_mainland_china(self):
+        body = {
+            "country": "CN",
+            "left": "北京市朝阳区建国路88号2号楼301室",
+            "right": "Room 301, Building 2, 88 Jianguo Road, Chaoyang District, Beijing",
+        }
+        data = self.request(json.dumps(body, ensure_ascii=False).encode())
+        self.assertGreater(data["confidence"], 90)
+        self.assertEqual(data["confidence"], compare(**body).confidence)
+        self.assertNotIn(body["left"], json.dumps(data, ensure_ascii=False))
+
     def test_no_estimate(self):
         data = self.request({**PAIR, "right": "PO Box 4, Miami FL 33101"})
         self.assertIsNone(data["confidence"])

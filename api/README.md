@@ -28,7 +28,7 @@ x-functions-key: <function-specific-key>
 ```
 
 - `left` and `right` are required nonblank strings, up to 512 characters each. Send UTF-8 JSON up to 16 KiB.
-- Supply `country` for both addresses when possible. Optional `left_country` and `right_country` override that hint. Supported codes are `AU BR CA CH DE ES FR GB IT NL NZ US`. The parser can also detect a country at the end of an address.
+- Supply `country` for both addresses when possible. Optional `left_country` and `right_country` override that hint. Supported codes are `AU BR CA CH CN DE ES FR GB IT NL NZ US`. Use `"country": "CN"` for [mainland Chinese and English pairs](../address_match/README.md#mainland-china). The parser can also detect a country at the end of an address.
 - `prior` is the expected fraction of matches among the pairs sent to the API, strictly between 0 and 1. It defaults to 0.5. For a candidate pool with one match per hundred pairs, send `0.01`. The example then returns 1.838% confidence. See [benchmark tradeoffs](../benchmarks/CALIBRATION.md#what-a-cutoff-would-do).
 - Use `confidence` (0–100) for decisions. A valid request returns HTTP 200 even if confidence is `null`. Route those pairs to review. A missing estimate means parsing failed or the countries conflicted. `score` is the raw evidence score, `factors` lists its multipliers and `street_similarity` ranges from 0 to 1 when available.
 - Handler errors return `{"error":"..."}` with HTTP 400 for invalid fields or JSON, 413 for oversized bodies and 415 for other content types. Check the HTTP status first. Authentication errors can come directly from Azure.

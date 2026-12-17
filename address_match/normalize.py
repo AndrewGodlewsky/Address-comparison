@@ -65,6 +65,15 @@ COUNTRIES = {
         "NORTHERN IRELAND",
     ),
     "CA": ("CANADA",),
+    "CN": (
+        "CHINA",
+        "PRC",
+        "PR CHINA",
+        "PEOPLES REPUBLIC OF CHINA",
+        "中国",
+        "中國",
+        "中华人民共和国",
+    ),
     "AU": ("AUSTRALIA",),
     "NZ": ("NEW ZEALAND",),
     "DE": ("GERMANY", "DEUTSCHLAND"),
@@ -140,6 +149,8 @@ class Address:
     building: str = ""
     unit_type: str = ""
     unit: str = ""
+    district: str = ""
+    entrance: str = ""
 
 
 def clean(value: str) -> str:
@@ -174,6 +185,10 @@ def parse(text: str, country: str = "") -> Address | None:
     ):
         country = CODES[token]
         text = head
+    if country == "CN":
+        from .china import parse_china
+
+        return parse_china(text)
     if not country:
         for code in ("CA", "GB", "NL"):
             if re.search(r"\b" + POSTCODES[code] + r"$", text.upper()):

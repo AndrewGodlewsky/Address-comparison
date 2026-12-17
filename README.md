@@ -1,6 +1,6 @@
 # Address comparison
 
-Compare two street addresses and estimate how likely they are to describe the same place. This Python project handles common layouts in **12 countries**, runs offline after setup, and leaves the match threshold to your application.
+Compare two street addresses and estimate how likely they are to describe the same place. This Python project handles common layouts in **13 countries**, runs offline after setup, and leaves the match threshold to your application.
 
 ## Try it
 
@@ -27,7 +27,7 @@ print(result.confidence)  # 64.9572
 
 ## How it works
 
-1. **Parse and normalize.** Split the address into fields such as house number, street, unit and postcode. Supply a country code for reliable parsing. Supported codes are `AU BR CA CH DE ES FR GB IT NL NZ US`.
+1. **Parse and normalize.** Split the address into fields such as house number, street, unit and postcode. Supported codes are `AU BR CA CH CN DE ES FR GB IT NL NZ US`. Use `CN` for [mainland Chinese and English layouts](address_match/README.md#mainland-china).
 2. **Score the evidence.** Start at 100 and multiply by penalties for missing or conflicting fields. A house-number conflict caps the raw score at 8. Spelling differences use edit distance.
 3. **Estimate confidence.** A fitted model uses the score, house-number conflicts and unit information to estimate a match percentage. If parsing fails or the countries differ, confidence is `None` in Python, `null` in JSON and blank in CSV.
 
@@ -56,5 +56,6 @@ uv run --locked python benchmark.py
 | --- | --- |
 | Parsing, scoring rules and Python API | [Scoring guide](address_match/README.md) |
 | Test data, formula comparisons and your own labeled CSV | [Benchmarks](benchmarks/README.md) |
+| Chinese, English and cross-language results for China | [China benchmark](benchmarks/CHINA.md) |
 | Confidence model, performance and limitations | [Calibration study](benchmarks/CALIBRATION.md) |
 | Setup, checks and repository workflow | [Contributor and agent guide](AGENTS.md) |

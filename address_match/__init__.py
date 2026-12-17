@@ -59,7 +59,7 @@ def confidence(left: str, right: str, *, prior: float = 0.5, **countries: str) -
 
 
 def range_endpoint(a: Address, b: Address) -> bool:
-    if a.country != b.country or a.country in ("US", "CA"):
+    if a.country != b.country or a.country in ("US", "CA", "CN"):
         return False
     for value, other in [(a.number, b.number), (b.number, a.number)]:
         if re.fullmatch(r"\d+-\d+", value) and other in value.split("-"):
@@ -70,6 +70,11 @@ def range_endpoint(a: Address, b: Address) -> bool:
 def compare_parsed(a: Address | None, b: Address | None) -> Result:
     if not a or not b or not folded(a.street) or not folded(b.street):
         return Result(0.0, {"unscorable": 0.0}, None)
+
+    if a.country == b.country == "CN":
+        from .china import comparable
+
+        a, b = comparable(a, b)
 
     factors = {}
 
@@ -92,6 +97,8 @@ def compare_parsed(a: Address | None, b: Address | None) -> Result:
     if a.unit and b.unit:
         field("unit_type", 0.60, 0.90)
     field("building", 0.30, 0.82)
+    field("district", 0.25, 0.96)
+    field("entrance", 0.32, 0.82)
     field("suffix", 0.48, 0.92)
     field("pre_type", 0.48, 0.92)
     if (

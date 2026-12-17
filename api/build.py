@@ -15,7 +15,7 @@ def stage():
     for name in ("function_app.py", "host.json"):
         shutil.copyfile(ROOT / "api" / name, target / name)
     (target / "address_match").mkdir()
-    for name in ("__init__.py", "normalize.py", "calibration.py", "reference.json"):
+    for name in ("__init__.py", "normalize.py", "china.py", "calibration.py", "reference.json"):
         shutil.copyfile(ROOT / "address_match" / name, target / "address_match" / name)
     subprocess.run(
         [

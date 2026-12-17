@@ -1,11 +1,12 @@
 # Benchmarks
 
-Run commands from the repository root. The checked-in files support two different experiments.
+Run commands from the repository root. The China study downloads its pinned source on first use.
 
 | Question | Command | Inputs |
 | --- | --- | --- |
 | How does the current code rank address pairs? | `uv run --locked python benchmark.py` | [International address strings](international.csv) |
 | How well do estimated probabilities match observed rates? | `uv run --locked --group calibration python calibrate.py` | [Frozen numeric features](calibration.csv), Python 3.12+ |
+| How do Chinese and English layouts compare in mainland China? | `uv run --locked --group china-data python -m benchmarks.china --download` | [China results and sources](CHINA.md) |
 
 The [calibration study](CALIBRATION.md) covers eight formulas on housing, suites and public places. The [source notes](SOURCES.md) describe the data splits and optional rebuilds. Running `calibrate.py` refits on development data in memory. Only `--export` replaces the bundled model. A change to the parser or scoring rules will affect `benchmark.py` immediately. The numeric snapshot remains unchanged until explicitly regenerated.
 
