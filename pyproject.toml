@@ -1,0 +1,9 @@
+[project]
+name = "address-comparison"
+version = "0.1.0"
+description = "Deterministic confidence scores for international address pairs"
+requires-python = ">=3.11"
+dependencies = ["rapidfuzz==3.14.7", "usaddress==0.5.16"]
+
+[tool.ruff]
+line-length = 100
