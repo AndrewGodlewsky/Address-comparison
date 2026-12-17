@@ -96,6 +96,16 @@ def main():
     )
     estimates = [probability(vector(r), model=model) for r in test]
     report("beta + conflict flags", truth, estimates)
+    print("\nCutoff    Correct    False    Precision    Recall (scorable pairs)")
+    confidence = [round(p * 100, 4) for p in estimates]
+    for cutoff in (50, 70, 80, 90, 95, 99):
+        selected = [y for y, c in zip(truth, confidence, strict=True) if c >= cutoff]
+        correct = sum(selected)
+        precision = f"{correct / len(selected):.2%}" if selected else "n/a"
+        print(
+            f"{cutoff:>5}% {correct:>10} {len(selected) - correct:>8} "
+            f"{precision:>12} {correct / sum(truth):>9.2%}"
+        )
     print("\nReference model by source")
     for source in sorted({r["source"] for r in test}):
         idx = [i for i, r in enumerate(test) if r["source"] == source]

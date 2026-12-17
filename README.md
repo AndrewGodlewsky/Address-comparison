@@ -33,6 +33,10 @@ print(result.confidence)  # 64.9572
 
 **The prior matters.** The default assumes that half the candidate pairs match. If only 1 in 100 pairs matches before comparison, use `result.confidence_at(0.01)` or `--prior 0.01`. For the example above, that changes the estimate to 1.838%. Validate the estimates on your own data. The scorer cannot verify deliverability or recover a unit both people omitted.
 
+## Call from an application
+
+The optional [Azure Functions API](api/README.md) accepts one pair per `POST /api/v1/compare`. It returns the score, confidence and reasons for any penalties. Your application chooses the cutoff. A [Power Automate connector definition](api/openapi.json) is included.
+
 ## Compare two lists
 
 ```sh

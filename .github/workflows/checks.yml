@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.11", "3.14"]
+        python: ["3.11", "3.13", "3.14"]
     env:
       UV_PYTHON: ${{ matrix.python }}
     steps:
@@ -29,6 +29,13 @@ jobs:
       - run: uv run --locked python -m unittest -v
       - run: uv run --locked ruff check
       - run: uv run --locked ruff format --check
+      - name: Test the Azure HTTP handler and staged dependencies
+        if: matrix.python == '3.13'
+        run: |
+          uv run --locked --group api python -m unittest api.check_api -v
+          stage=$(uv run --locked --group api python -m api.build)
+          cd "$stage"
+          uv run --isolated --no-project --with-requirements requirements.txt python -c 'from function_app import app; assert len(app.get_functions()) == 1'
       - name: Evaluate the included calibration snapshot
         if: matrix.python == '3.14'
         run: uv run --locked --group calibration python calibrate.py

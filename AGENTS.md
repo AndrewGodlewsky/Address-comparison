@@ -15,6 +15,7 @@ Read the [quick start](README.md) first. This is a Python library and CLI for co
 | Add a country or fix parsing | [normalize.py](address_match/normalize.py) | [Country examples](address_match/README.md#country-layouts), [matching tests](tests/test_matching.py) |
 | Adjust scoring or public Python functions | [address_match/__init__.py](address_match/__init__.py) | [Factor definitions](address_match/README.md#how-the-score-works), [ranking benchmark](benchmark.py) |
 | Change JSON or CSV behavior | [CLI](address_match/__main__.py), [join](address_match/link.py) | [Examples](examples/), batch tests in both test modules |
+| Change the Azure API | [HTTP handler](api/function_app.py), [connector](api/openapi.json) | [API guide](api/README.md), `uv run --locked --python 3.13 --group api python -m unittest api.check_api` |
 | Change confidence or fitting | [Runtime](address_match/calibration.py), [fit](calibrate.py) | [Calibration tests](tests/test_calibration.py), [study](benchmarks/CALIBRATION.md) |
 | Change samples or feature extraction | [Builders and datasets](benchmarks/) | [Source rules and licenses](benchmarks/SOURCES.md) |
 
@@ -24,6 +25,7 @@ Read the [quick start](README.md) first. This is a Python library and CLI for co
 - Distinguish missing fields from explicit conflicts. Test house numbers, units, locality and country-specific number formats in both argument orders. Keep factor names synchronized with the model inputs.
 - The CSV join preserves every cross-list pair and creates a new output file. Keep private inputs and predictions under ignored `local/`. The `--details` output contains original addresses.
 - Keep runtime dependencies separate from optional fitting and data tools. Change dependencies through `pyproject.toml` and regenerate `uv.lock` with uv. Never hand-edit the lockfile.
+- Keep addresses and keys out of HTTP responses and logs. Stage the Azure package with `python -m api.build` and review its file list when adding runtime modules. Publishing Git changes does not deploy Azure resources.
 
 ## Verify the affected path
 

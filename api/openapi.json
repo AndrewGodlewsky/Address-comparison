@@ -1,0 +1,146 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Address comparison",
+    "version": "1.0",
+    "description": "Estimate whether two street addresses describe the same place."
+  },
+  "host": "replace-me.azurewebsites.net",
+  "basePath": "/api",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "securityDefinitions": {
+    "functionKey": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "x-functions-key"
+    }
+  },
+  "paths": {
+    "/v1/compare": {
+      "post": {
+        "operationId": "CompareAddresses",
+        "summary": "Compare two addresses",
+        "security": [
+          {
+            "functionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Pair"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scored or unscorable pair",
+            "schema": {
+              "$ref": "#/definitions/Result"
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "left",
+        "right"
+      ],
+      "properties": {
+        "left": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "right": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "country": {
+          "type": "string",
+          "description": "Default country code. AU BR CA CH DE ES FR GB IT NL NZ US."
+        },
+        "left_country": {
+          "type": "string",
+          "description": "Override country for the left address."
+        },
+        "right_country": {
+          "type": "string",
+          "description": "Override country for the right address."
+        },
+        "prior": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "exclusiveMinimum": true,
+          "exclusiveMaximum": true,
+          "default": 0.5,
+          "description": "Expected match fraction before inspecting this pair."
+        }
+      }
+    },
+    "Result": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "confidence": {
+          "type": "number",
+          "x-nullable": true,
+          "description": "Estimated percentage, null if unavailable.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "prior": {
+          "type": "number"
+        },
+        "street_similarity": {
+          "type": "number",
+          "x-nullable": true,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "factors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

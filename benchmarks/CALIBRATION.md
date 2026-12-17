@@ -44,6 +44,20 @@ The first eight rows each fit a sigmoid on one similarity measure for a common c
 
 Brier loss is the mean squared difference between predicted probability and the binary label. Log loss penalizes confidently wrong predictions more severely. ROC AUC measures ranking. ECE-10 is the count-weighted absolute difference between mean prediction and observed frequency within ten equal-width bins. A nearly constant forecast can have low ECE while distinguishing very few pairs, as seen with exact comparison. We favored the lowest Brier and log losses. Isotonic calibration produced lower ECE than the reference model. Ties introduced by isotonic fitting and clipping can change AUC.
 
+### What a cutoff would do
+
+At the default 50% prior, 2,108 of the 4,226 scorable test pairs were labeled the same. Precision is the share of accepted pairs that were correct. Recall is the share of those 2,108 matches accepted. The 94 pairs without an estimate need separate handling.
+
+| Accept confidence at or above | Correct matches | False matches | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: |
+| 50% | 1,817 | 156 | 92.09% | 86.20% |
+| 70% | 1,548 | 14 | 99.10% | 73.43% |
+| 80% | 1,481 | 7 | 99.53% | 70.26% |
+| 90% | 1,416 | 3 | 99.79% | 67.17% |
+| 95% | 1,279 | 1 | 99.92% | 60.67% |
+
+Moving from 80% to 90% prevented four false matches and missed 65 additional true matches. These are examples from the frozen sample. The API applies no cutoff. Recheck the tradeoff on your own candidate pairs before automating decisions.
+
 ### Reliability on held-out data
 
 | Confidence band | Pairs | Mean predicted | Observed same |
